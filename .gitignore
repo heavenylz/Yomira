@@ -1,0 +1,16 @@
+node_modules/
+.next/
+.env
+.env.local
+*.db*
+demo-accounts.txt
+test-results/
+playwright-report/
+test-accounts.txt
+*.tsbuildinfo
+next-env.d.ts
+portable-output/
+.env.*
+!.env.example
+*.zip
+*.log

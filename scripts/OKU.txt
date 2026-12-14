@@ -1,0 +1,16 @@
+YOMIRA | Windows 10/11 x64 | heavenylz
+
+1. ZIP dosyasının tamamını yazılabilir bir klasöre çıkar. Örnek C:\Yomira
+2. BASLAT.cmd dosyasını aç. Terminal açık kalsın.
+3. Tarayıcı otomatik açılmazsa terminaldeki 127.0.0.1 bağlantısına git.
+4. İlk çalıştırmada veri klasöründe demo-accounts.txt oluşturulur.
+5. Kapatmak için terminalde Ctrl+C kullan. Taşımadan önce sunucuyu durdur.
+
+İnternet, Node.js kurulumu veya yönetici yetkisi gerektirmez.
+Windows'ta uygulama çalıştırma iznin olmalı. Okulun cihaz kurallarına uy.
+Bu kopya yalnızca yerel sunum içindir. Sunucuyu internete açma.
+Hesaplar, yüklenen görseller ve ilerleme bu klasördeki veri/yomira.db içinde tutulur.
+Misafir kayıtları ilgili tarayıcı ve porta özeldir. Bilgisayarlar arasında otomatik eşitleme yoktur.
+Kendi kayıtlarını taşımak için kapalı uygulamanın veri klasörünü özel olarak sakla.
+Başka kişilere yalnızca ilk, açılmamış ZIP dosyasını ver. Verilerini GitHub'a yükleme.
+Kaynak kodları ve kullanım kılavuzu https://github.com/heavenylz/Yomira

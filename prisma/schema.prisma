@@ -1,0 +1,329 @@
+generator client {
+  provider = "prisma-client-js"
+  binaryTargets = ["native", "windows"]
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              Int               @id @default(autoincrement())
+  created         DateTime          @default(now())
+  name            String            @unique
+  email           String            @unique
+  hash            String
+  role            String            @default("USER")
+  blocked         Boolean           @default(false)
+  avatar          String            @default("")
+  banner          String            @default("")
+  bio             String            @default("")
+  session         Session[]
+  userPreferences UserPreferences?
+  libraryEntry    LibraryEntry[]
+  favorite        Favorite[]
+  readingProgress ReadingProgress[]
+  pageVisit       PageVisit[]
+  bookmark        Bookmark[]
+  rating          Rating[]
+  review          Review[]
+  reviewVote      ReviewVote[]
+  reviewReport    ReviewReport[]
+  collection      Collection[]
+  notification    Notification[]
+}
+
+model Session {
+  id      Int      @id @default(autoincrement())
+  created DateTime @default(now())
+  token   String   @unique
+  expires DateTime
+  userId  Int
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expires])
+  @@index([userId])
+}
+
+model UserPreferences {
+  id      Int      @id @default(autoincrement())
+  created DateTime @default(now())
+  data    Json
+  userId  Int
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId])
+  @@index([userId])
+}
+
+model Manga {
+  id                    Int                     @id @default(autoincrement())
+  created               DateTime                @default(now())
+  title                 String                  @unique
+  author                String
+  artist                String
+  description           String
+  cover                 String
+  banner                String
+  format                String
+  status                String
+  year                  Int
+  language              String
+  audience              String
+  mangaAlternativeTitle MangaAlternativeTitle[]
+  mangaGenre            MangaGenre[]
+  chapter               Chapter[]
+  libraryEntry          LibraryEntry[]
+  favorite              Favorite[]
+  readingProgress       ReadingProgress[]
+  rating                Rating[]
+  review                Review[]
+  collectionItem        CollectionItem[]
+
+  @@index([status, year])
+}
+
+model MangaAlternativeTitle {
+  id      Int      @id @default(autoincrement())
+  created DateTime @default(now())
+  name    String
+  mangaId Int
+  manga   Manga    @relation(fields: [mangaId], references: [id], onDelete: Cascade)
+
+  @@index([name])
+  @@index([mangaId])
+}
+
+model Genre {
+  id         Int          @id @default(autoincrement())
+  created    DateTime     @default(now())
+  name       String       @unique
+  mangaGenre MangaGenre[]
+}
+
+model MangaGenre {
+  id      Int      @id @default(autoincrement())
+  created DateTime @default(now())
+  mangaId Int
+  manga   Manga    @relation(fields: [mangaId], references: [id], onDelete: Cascade)
+  genreId Int
+  genre   Genre    @relation(fields: [genreId], references: [id], onDelete: Cascade)
+
+  @@unique([mangaId, genreId])
+  @@index([mangaId])
+  @@index([genreId])
+}
+
+model Chapter {
+  id              Int               @id @default(autoincrement())
+  created         DateTime          @default(now())
+  title           String
+  number          Int
+  published       Boolean
+  mangaId         Int
+  manga           Manga             @relation(fields: [mangaId], references: [id], onDelete: Cascade)
+  chapterPage     ChapterPage[]
+  readingProgress ReadingProgress[]
+  pageVisit       PageVisit[]
+  bookmark        Bookmark[]
+
+  @@unique([mangaId, number])
+  @@index([mangaId])
+}
+
+model ChapterPage {
+  id        Int      @id @default(autoincrement())
+  created   DateTime @default(now())
+  src       String
+  position  Int
+  chapterId Int
+  chapter   Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+
+  @@unique([chapterId, position])
+  @@index([chapterId])
+}
+
+model LibraryEntry {
+  id      Int      @id @default(autoincrement())
+  created DateTime @default(now())
+  status  String
+  userId  Int
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mangaId Int
+  manga   Manga    @relation(fields: [mangaId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, mangaId])
+  @@index([userId])
+  @@index([mangaId])
+}
+
+model Favorite {
+  id      Int      @id @default(autoincrement())
+  created DateTime @default(now())
+  userId  Int
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mangaId Int
+  manga   Manga    @relation(fields: [mangaId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, mangaId])
+  @@index([userId])
+  @@index([mangaId])
+}
+
+model ReadingProgress {
+  id        Int      @id @default(autoincrement())
+  created   DateTime @default(now())
+  page      Int
+  total     Int
+  percent   Float
+  scroll    Float
+  updated   DateTime @updatedAt
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mangaId   Int
+  manga     Manga    @relation(fields: [mangaId], references: [id], onDelete: Cascade)
+  chapterId Int
+  chapter   Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, chapterId])
+  @@index([mangaId, updated])
+  @@index([userId])
+  @@index([mangaId])
+  @@index([chapterId])
+}
+
+model PageVisit {
+  id        Int      @id @default(autoincrement())
+  created   DateTime @default(now())
+  page      Int
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  chapterId Int
+  chapter   Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, chapterId, page])
+  @@index([created])
+  @@index([userId])
+  @@index([chapterId])
+}
+
+model Bookmark {
+  id        Int      @id @default(autoincrement())
+  created   DateTime @default(now())
+  page      Int
+  title     String
+  note      String
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  chapterId Int
+  chapter   Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, chapterId, page])
+  @@index([userId])
+  @@index([chapterId])
+}
+
+model Rating {
+  id      Int      @id @default(autoincrement())
+  created DateTime @default(now())
+  score   Int
+  userId  Int
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mangaId Int
+  manga   Manga    @relation(fields: [mangaId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, mangaId])
+  @@index([userId])
+  @@index([mangaId])
+}
+
+model Review {
+  id           Int            @id @default(autoincrement())
+  created      DateTime       @default(now())
+  body         String
+  spoiler      Boolean
+  userId       Int
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mangaId      Int
+  manga        Manga          @relation(fields: [mangaId], references: [id], onDelete: Cascade)
+  reviewVote   ReviewVote[]
+  reviewReport ReviewReport[]
+
+  @@unique([userId, mangaId])
+  @@index([userId])
+  @@index([mangaId])
+}
+
+model ReviewVote {
+  id       Int      @id @default(autoincrement())
+  created  DateTime @default(now())
+  userId   Int
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reviewId Int
+  review   Review   @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, reviewId])
+  @@index([userId])
+  @@index([reviewId])
+}
+
+model ReviewReport {
+  id       Int      @id @default(autoincrement())
+  created  DateTime @default(now())
+  userId   Int
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reviewId Int
+  review   Review   @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, reviewId])
+  @@index([userId])
+  @@index([reviewId])
+}
+
+model Collection {
+  id             Int              @id @default(autoincrement())
+  created        DateTime         @default(now())
+  name           String
+  description    String
+  color          String
+  icon           String
+  userId         Int
+  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  collectionItem CollectionItem[]
+
+  @@index([userId])
+}
+
+model CollectionItem {
+  id           Int        @id @default(autoincrement())
+  created      DateTime   @default(now())
+  mangaId      Int
+  manga        Manga      @relation(fields: [mangaId], references: [id], onDelete: Cascade)
+  collectionId Int
+  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+
+  @@unique([collectionId, mangaId])
+  @@index([mangaId])
+  @@index([collectionId])
+}
+
+model Notification {
+  id      Int      @id @default(autoincrement())
+  created DateTime @default(now())
+  body    String
+  kind    String
+  seen    Boolean  @default(false)
+  userId  Int
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, seen])
+  @@index([userId])
+}
+
+model Media {
+  id      Int      @id @default(autoincrement())
+  created DateTime @default(now())
+  bytes   Bytes
+  private Boolean  @default(false)
+}

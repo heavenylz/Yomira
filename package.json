@@ -1,0 +1,54 @@
+{
+  "name": "yomira",
+  "version": "1.0.0",
+  "description": "Yomira • Local-first manga reader by heavenylz",
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "scripts": {
+    "setup": "node scripts/init.mjs && prisma generate && prisma migrate deploy && node --import tsx prisma/seed.ts",
+    "dev": "next dev --webpack -H 127.0.0.1",
+    "build": "next build --webpack",
+    "start": "next start -H 127.0.0.1",
+    "lint": "eslint src tests prisma",
+    "check": "tsc --noEmit",
+    "test": "playwright test",
+    "portable": "node scripts/build-portable.mjs"
+  },
+  "keywords": [],
+  "author": "heavenylz",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource-variable/manrope": "5.3.2",
+    "@fontsource-variable/outfit": "5.3.1",
+    "@playwright/test": "1.66.0",
+    "@prisma/client": "6.19.2",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "eslint": "9.39.5",
+    "fuse.js": "7.5.0",
+    "lucide-react": "1.91.0",
+    "motion": "15.0.2",
+    "next": "16.5.1",
+    "prettier": "3.10.3",
+    "prisma": "6.19.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sharp": "0.35.6",
+    "tailwindcss": "4.3.5",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.76.0",
+    "zod": "4.6.7"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22.13"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
